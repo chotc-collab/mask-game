@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中國面譜猜猜看 (圖片答案版)</title>
+    <style>
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            text-align: center;
+            background-color: #f7f7f7;
+            padding: 30px 20px;
+            margin: 0;
+        }
+        #card-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: inline-block;
+            max-width: 450px;
+            width: 100%;
+        }
+        h2 {
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #555;
+            text-align: left;
+            margin: 10px 0 5px 0;
+        }
+        .img-wrapper {
+            width: 100%;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        img {
+            max-width: 700%;
+            max-height: 700%;
+            object-fit: contain;
+        }
+        /* 答案區域，預設隱藏 */
+        #answer-area {
+            display: none; 
+            margin-top: 20px;
+            border-top: 2px dashed #ddd;
+            padding-top: 15px;
+        }
+        #answer-area .section-title {
+            color: #d9534f;
+        }
+        button {
+            font-size: 18px;
+            padding: 12px 30px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            transition: background 0.2s;
+            width: 80%;
+            margin-top: 15px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div id="card-container">
+    <h2>看面譜猜角色</h2>
+    
+    <div class="section-title">請猜猜這是誰的面譜：</div>
+    <div class="img-wrapper">
+        <img id="mask-image" src="" alt="面譜題目">
+    </div>
+    
+    <div id="answer-area" id="answer-area">
+        <div class="section-title">正確答案：</div>
+        <div class="img-wrapper" style="background-color: #fff5f5;">
+            <img id="answer-image" src="" alt="答案圖片">
+        </div>
+    </div>
+    
+    <button id="action-btn" onclick="handleClick()">顯示答案</button>
+</div>
+
+<script>
+    // 💡 在此處修改你嘅「題目圖片」同「答案圖片」檔名
+    const quizData = [
+        { qImage: 'P1.png', aImage: 'A1.png' },
+        { qImage: 'P2.png', aImage: 'A2.png' },
+		{ qImage: 'P3.png', aImage: 'A3.png' },
+		{ qImage: 'P4.png', aImage: 'A4.png' },
+		{ qImage: 'P5.png', aImage: 'A5.png' },
+		{ qImage: 'P6.png', aImage: 'A6.png' },
+		{ qImage: 'P7.png', aImage: 'A7.png' },
+		{ qImage: 'P8.png', aImage: 'A8.png' },
+    ];
+
+    let currentIndex = 0;
+    let isShowingAnswer = false;
+    let shuffledQuiz = [];
+
+    // 洗牌演算法
+    function shuffleArray(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // 初始化
+    function initGame() {
+        shuffledQuiz = shuffleArray(quizData);
+        currentIndex = 0;
+        showQuestion();
+    }
+
+    // 顯示題目
+    function showQuestion() {
+        if (currentIndex >= shuffledQuiz.length) {
+            alert("全部面譜都玩完啦！即將重新洗牌。");
+            initGame();
+            return;
+        }
+        
+        // 載入題目圖片
+        document.getElementById('mask-image').src = shuffledQuiz[currentIndex].qImage;
+        
+        // 預先載入答案圖片（但隱藏），等撳掣時唔使等
+        document.getElementById('answer-image').src = shuffledQuiz[currentIndex].aImage;
+        
+        // 隱藏答案區域，按鈕變回「顯示答案」
+        document.getElementById('answer-area').style.display = 'none'; 
+        document.getElementById('action-btn').innerText = '顯示答案';
+        isShowingAnswer = false;
+    }
+
+    // 處理點擊
+    function handleClick() {
+        if (!isShowingAnswer) {
+            // 撳第一下一：顯示答案圖片
+            document.getElementById('answer-area').style.display = 'block';
+            document.getElementById('action-btn').innerText = '下一條題目';
+            isShowingAnswer = true;
+            
+            // 自動將網頁拉到最底，確保睇到答案圖片
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        } else {
+            // 撳第二下：去下一題
+            currentIndex++;
+            showQuestion();
+        }
+    }
+
+    window.onload = initGame;
+</script>
+
+</body>
+</html>
